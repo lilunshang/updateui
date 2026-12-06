@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>理論上｜報名系統原型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F7F6F2;--olive:#727254;--olive-deep:#4F503A;--terracotta:#A9522D;--tint:#F9EEE8;--charcoal:#191C1B;--muted:#5E5F52;--sunken:#F1F1EA;--sage:#E5E6DC;--hair:#ECEBE4;--line:#06C755}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--charcoal);font:15px/1.6 'Noto Sans TC',system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3{margin:0;line-height:1.3}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}.warn{color:var(--terracotta)}.ol{color:var(--olive)}
+.small{font-size:13px}.xs{font-size:12px}.b{font-weight:700}
+.wrap{max-width:560px;margin:0 auto;padding:16px 20px 110px;display:flex;flex-direction:column;gap:16px}
+.wide{max-width:1120px}
+.card{background:#fff;border-radius:20px;padding:16px 18px}
+.row{display:flex;align-items:center;gap:14px;padding:14px 16px;background:#fff;border-radius:16px}
+.row .t{width:60px;flex:none}.row .t b{font-size:20px;display:block;line-height:1.2}
+.grow{flex:1;min-width:0}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--sunken);color:var(--muted);white-space:nowrap}
+.pill.ok{background:var(--sage);color:var(--olive-deep)}.pill.hot{background:var(--tint);color:var(--terracotta)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 16px;border-radius:99px;background:#fff;font-size:14px}
+.chip.on{background:var(--olive);color:#fff;font-weight:700}
+.seg{display:grid;background:var(--sage);border-radius:14px;padding:4px}
+.seg button{min-height:40px;border-radius:11px;font-weight:700;color:var(--olive-deep)}
+.seg button.on{background:#fff;color:var(--charcoal)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border-radius:14px;background:var(--olive);color:#fff;font-weight:700;font-size:16px}
+.btn.hot{background:var(--terracotta)}.btn.block{display:flex;width:100%}
+.btn.ghost{background:#fff;color:var(--olive-deep)}
+.icb{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.top{display:flex;align-items:center;gap:12px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -1px 0 var(--hair);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.bar .in{max-width:560px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);height:68px;max-width:560px;margin:0 auto}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:#6B6C5E}
+.tabs a.on{color:var(--olive);font-weight:700}
+.lbl{font-size:13px;color:var(--muted);margin-bottom:8px}
+.ln{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}
+.list>*+*{box-shadow:0 -1px 0 #F0EFE8}
+.item{display:flex;justify-content:space-between;align-items:center;padding:15px 0;font-size:15px;width:100%;text-align:left}
+.opt{width:100%;text-align:left;border-radius:14px;padding:12px 14px;display:flex;align-items:flex-start;gap:12px;background:#fff;box-shadow:inset 0 0 0 2px var(--hair)}
+.opt.on{background:#F4F4EE;box-shadow:inset 0 0 0 2px var(--olive)}
+.dot{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--olive);flex:none;margin-top:3px}.on>.dot{box-shadow:inset 0 0 0 6px var(--olive)}
+.step{width:36px;height:36px;border-radius:10px;background:var(--sunken);font-size:18px}
+input[type=checkbox],input[type=radio]{width:22px;height:22px;accent-color:var(--olive);flex:none}
+.field{display:block;font-size:13px;color:var(--muted)}
+.field input{display:block;width:100%;margin-top:6px;font-size:16px;color:var(--charcoal);padding:12px 14px;border:0;border-radius:12px;background:var(--sunken)}
+.banner{border-radius:16px;padding:12px 16px;font-size:14px;font-weight:500;background:var(--tint);color:var(--terracotta)}
+.days{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;background:#fff;border-radius:16px;padding:8px}
+.days button{border-radius:12px;padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.days button.on{background:var(--olive);color:#fff}
+.days i{width:4px;height:4px;border-radius:50%;background:transparent}.days .has i{background:var(--olive)}.days .on.has i{background:#fff}
+.svc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.svc a{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;font-weight:500}
+.svc span{width:60px;height:60px;border-radius:18px;background:#fff;display:grid;place-items:center;color:var(--olive)}
+.hero{display:block;background:var(--olive);color:#fff;border-radius:20px;padding:18px 20px}
+.sheetbg{position:fixed;inset:0;background:rgba(25,28,27,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;border-radius:24px 24px 0 0;padding:10px 20px 28px;width:100%;max-width:560px;max-height:88vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--charcoal);color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;z-index:40}
+.topnav{display:none}
+.foot{text-align:center;font-size:12px;color:var(--muted);padding:8px 0 0}
+details summary{cursor:pointer;font-weight:700;list-style:none}
+@media(min-width:900px){
+  .tabs-wrap,.m-only{display:none}
+  .topnav{display:block;background:#fff;box-shadow:0 1px 0 var(--hair);position:sticky;top:0;z-index:20}
+  .topnav .in{max-width:1120px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:24px}
+  .topnav nav{display:flex;gap:4px;flex:1}
+  .topnav nav a{padding:10px 16px;border-radius:12px;color:var(--muted);font-weight:500}
+  .topnav nav a.on{background:var(--sunken);color:var(--charcoal);font-weight:700}
+  .wrap{padding-bottom:120px}
+  .cols{display:flex;gap:28px;align-items:flex-start}.cols>.main{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}.cols>aside{width:320px;flex:none;display:flex;flex-direction:column;gap:14px;position:sticky;top:80px}
+  .rowsgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .bar.page{bottom:24px;left:50%;right:auto;transform:translateX(-50%);width:560px;border-radius:20px;box-shadow:0 6px 24px rgba(25,28,27,.12)}
+}
+@media(max-width:899px){.cols>aside{display:contents}.cols>.main{display:contents}.cols{display:flex;flex-direction:column;gap:16px}.rowsgrid{display:flex;flex-direction:column;gap:10px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* 理論上匹克球｜學員報名前台改版原型。所有場次、金額、名字皆為示範資料，不連接正式系統。 */
+const IC = {
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  find:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  mine:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',
+  me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  back:'<path d="M15 18l-6-6 6-6"/>', next:'<path d="M9 6l6 6-6 6"/>', down:'<path d="M6 9l6 6 6-6"/>',
+  share:'<path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',
+  heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  pin:'<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  ppl:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .7 3 2.4 3.5 5"/>',
+  ball:'<circle cx="12" cy="12" r="8"/><circle cx="9" cy="10" r=".8" fill="currentColor"/><circle cx="14" cy="9" r=".8" fill="currentColor"/><circle cx="12" cy="14" r=".8" fill="currentColor"/><circle cx="15.5" cy="14" r=".8" fill="currentColor"/>',
+  book:'<path d="M3 6h6a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H3z"/><path d="M21 6h-6a3 3 0 0 0-3 3v11a2 2 0 0 1 2-2h7z"/>',
+  target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  tent:'<path d="M3 20L12 4l9 16z"/><path d="M12 4v16M9 20l3-5 3 5"/>',
+  check:'<path d="M5 12l5 5 9-10"/>'
+};
+const svg = (k, s = 22, w = 1.8, fill = 'none') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const money = (n) => 'NT$' + n.toLocaleString();
+
+const VENUES = [
+  { id: 0, area: '板橋', name: '埔墘國小' }, { id: 1, area: '永和', name: '永平國小' }, { id: 2, area: '永和', name: '網溪國小' },
+  { id: 3, area: '土城', name: '土城國中' }, { id: 4, area: '林口', name: '醒吾科大' }, { id: 5, area: '新北', name: '匹克立' }, { id: 6, area: '三峽', name: '長城溪露營區' }
+];
+const vName = (i) => VENUES[i].area + '｜' + VENUES[i].name;
+// kind：球敘／課程／陪練／活動；ck：專項／期制
+const E = [
+  { id: 0, kind: '陪練', d: '12/8', w: '二', t: '13:00', end: '16:00', name: '輪胎陪練｜切削 Dink', v: 5, p: 600, left: 4, cap: 8, ck: '專項', lv: 'L1' },
+  { id: 1, kind: '球敘', d: '12/9', w: '三', t: '18:00', end: '20:00', name: '網溪平日球敘', v: 2, p: 200, left: 10, cap: 16, lv: '建議 2.5+' },
+  { id: 2, kind: '球敘', d: '12/12', w: '六', t: '08:00', end: '10:00', name: '週末新手友善球敘', v: 0, p: 150, left: 8, cap: 16, lv: '新手友善' },
+  { id: 3, kind: '課程', d: '12/12', w: '六', t: '10:00', end: '12:00', name: '發球與接發球強化', v: 0, p: 1000, left: 6, cap: 6, ck: '專項', lv: 'L1', prep: 2 },
+  { id: 4, kind: '球敘', d: '12/12', w: '六', t: '10:00', end: '12:00', name: '林口週末球敘', v: 4, p: 200, left: 0, cap: 16, lv: '自由球敘' },
+  { id: 5, kind: '球敘', d: '12/13', w: '日', t: '09:00', end: '11:00', name: '永平週日球敘', v: 1, p: 200, left: 6, cap: 16, lv: '建議 1.5-2.5', mine: true },
+  { id: 6, kind: '課程', d: '12/13', w: '日', t: '14:30', end: '16:30', name: '成人 L1 基礎課程', v: 3, p: 1000, left: 3, cap: 6, ck: '專項', lv: 'L1', prep: 3 },
+  { id: 7, kind: '球敘', d: '12/13', w: '日', t: '14:30', end: '17:30', name: '土城三小時球敘', v: 3, p: 350, left: 17, cap: 24, lv: '一般' },
+  { id: 8, kind: '活動', d: '12/31', w: '四', t: '12/31', end: '01/01', name: '跨年露營 × 匹克球', v: 6, p: 3999, left: 6, cap: 20, lv: '活動' }
+];
+const S = {
+  logged: false, pending: null, cat: '全部', day: 'all', open: false, venueTab: '全部', fav: new Set(),
+  who: [true, false], rk: [0, 0], pay: 0, agree: false, court: 1, mineTab: 0, todayTab: 0, checked: false,
+  unf: 0, owe: [true, true], gender: '', sheet: null, why: '', last: 2
+};
+try { S.logged = sessionStorage.getItem('pb-proto-login') === '1'; } catch (e) {}
+const q0 = new URLSearchParams(location.search).get('event');
+if (q0 !== null && E[+q0]) S.pending = 'detail/' + (+q0);
+
+function go(h) { location.hash = h; }
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
+function set(k, v) { S[k] = v; render(); }
+window.A = {
+  login() { S.logged = true; try { sessionStorage.setItem('pb-proto-login', '1'); } catch (e) {} const p = S.pending; S.pending = null; go(p || 'home'); render(); },
+  logout() { S.logged = false; try { sessionStorage.removeItem('pb-proto-login'); } catch (e) {} go('login'); render(); },
+  cat(c) { set('cat', c); }, day(d) { set('day', d); }, open() { set('open', !S.open); },
+  fav(i) { S.fav.has(i) ? S.fav.delete(i) : S.fav.add(i); render(); toast(S.fav.has(i) ? '已加入收藏' : '已取消收藏'); },
+  who(k) { const w = S.who.slice(); w[k] = !w[k]; if (w.some(Boolean)) set('who', w); },
+  rk(k, n) { const r = S.rk.slice(); r[k] = Math.max(0, Math.min(4, r[k] + n)); set('rk', r); },
+  owe(k) { const o = S.owe.slice(); o[k] = !o[k]; set('owe', o); },
+  sheet(s) { S.why = ''; set('sheet', s); }, close() { set('sheet', null); },
+  share() { toast('已複製報名連結'); },
+  done(t, h) { toast(t); go(h); }
+};
+
+function tabbar(cur) {
+  const T = [['home', '首頁'], ['find', '找場次'], ['mine', '我的報名'], ['me', '我的']];
+  return `<div class="bar tabs-wrap"><nav class="tabs" aria-label="主要功能">${T.map(([k, n]) => `<a href="#${k}" class="${cur === k ? 'on' : ''}">${svg(k)}${n}</a>`).join('')}</nav></div>`;
+}
+function topnav(cur) {
+  const T = [['home', '首頁'], ['find', '找場次'], ['mine', '我的報名'], ['me', '我的']];
+  return `<header class="topnav"><div class="in"><a href="#home" class="b ol" style="font-style:italic;font-size:18px;letter-spacing:.5px">LI LUN SHANG</a><nav aria-label="主要功能">${T.map(([k, n]) => `<a href="#${k}" class="${cur === k ? 'on' : ''}">${n}</a>`).join('')}</nav><a href="#me" style="display:flex;align-items:center;gap:10px"><span style="width:36px;height:36px;border-radius:50%;background:var(--sage);display:grid;place-items:center;color:var(--olive);font-weight:700">明</span>王小明</a></div></header>`;
+}
+const back = (h, label = '返回') => `<a href="#${h}" class="icb" aria-label="${label}">${svg('back', 20, 2)}</a>`;
+function status(e) {
+  if (e.mine) return '<span class="pill ok">已報名</span>';
+  if (e.left === 0) return '<span class="pill">額滿・可候補</span>';
+  if (e.left <= 3) return `<span class="pill hot">剩 ${e.left} 名</span>`;
+  return `<span class="pill">剩 ${e.left} 名</span>`;
+}
+const href = (e) => e.kind === '球敘' || e.kind === '活動' ? '#detail/' + e.id : '#course/' + e.id;
+function evRow(e, showDate) {
+  return `<a href="${href(e)}" class="row"><div class="t num">${showDate ? `<span class="xs muted">${e.d} ${e.w}</span>` : ''}<b>${e.t}</b>${showDate ? '' : `<span class="xs muted">至 ${e.end}</span>`}</div><div class="grow"><div style="font-weight:500">${e.name}</div><div class="small muted">${vName(e.v)}</div><div class="small">${e.kind === '課程' ? e.ck + '課' : e.kind} · ${money(e.p)}</div></div>${status(e)}</a>`;
+}
+
+/* ---------- 頁面 ---------- */
+const V = {};
+V.login = () => `<div class="wrap" style="min-height:100vh;padding-top:56px;padding-bottom:36px;gap:22px">
+  <div class="b ol" style="font-style:italic;letter-spacing:.5px;font-size:17px">LI LUN SHANG</div>
+  <div><h1 style="font-size:30px;line-height:1.35">一起打球，<br>一起認識更多好朋友。</h1><p class="muted" style="margin:12px 0 0">理論上是匹克球 · 板橋・永和・土城・林口・三峽</p></div>
+  <div style="height:170px;border-radius:24px;background:var(--olive);display:grid;place-items:center"><svg width="230" height="120" viewBox="0 0 230 120" fill="none" stroke="#F7F6F2" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="222" height="112" rx="4"/><path d="M115 4v112M4 60h80M146 60h80M84 4v112M146 4v112"/></svg></div>
+  ${S.pending && /^(detail|course)\//.test(S.pending) ? `<div class="card" style="display:flex;gap:12px;align-items:center"><span style="width:40px;height:40px;border-radius:12px;background:var(--sunken);display:grid;place-items:center;color:var(--olive)">${svg('pin', 18)}</span><div><div class="xs muted">登入後會回到這一場</div><div class="b">${E[+S.pending.split('/')[1]].name} · ${E[+S.pending.split('/')[1]].d}（${E[+S.pending.split('/')[1]].w}）</div></div></div>` : ''}
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:12px">
+    <button class="btn block" style="background:var(--line);font-size:16px" onclick="A.login()">使用 LINE 登入</button>
+    <p class="small muted" style="margin:0;text-align:center">已是會員直接進入；第一次登入只要填姓名和手機。<br>原型模式：不會連接真實 LINE 帳號。</p>
+  </div></div>`;
+
+V.home = () => {
+  const soon = E.filter((e) => !e.mine && e.left > 0 && e.kind !== '活動').slice(0, 4);
+  return topnav('home') + `<div class="wrap wide">
+  <div class="top m-only" style="justify-content:space-between"><div class="b" style="font-style:italic;letter-spacing:.5px;font-size:17px">LI LUN SHANG</div><a href="#me" aria-label="我的" style="width:40px;height:40px;border-radius:50%;background:var(--sage);display:grid;place-items:center;font-weight:700;color:var(--olive)">明</a></div>
+  <div><div class="muted">早安，小明</div><h1 style="font-size:26px;margin-top:4px">這週想打哪一場？</h1></div>
+  <div class="cols"><div class="main">
+    <div class="svc">${[['球敘', 'ball'], ['課程', 'book'], ['陪練', 'target'], ['活動', 'tent']].map(([n, k]) => `<a href="#find" onclick="S.cat='${n}';S.day='all'"><span>${svg(k, 26)}</span>${n}</a>`).join('')}</div>
+    <a href="#venue/0" class="row" style="justify-content:space-between"><span>依據點找：板橋・永和・土城・林口・三峽</span><span class="ol b">›</span></a>
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="font-size:18px">這週還能報</h2><a href="#find" onclick="S.cat='全部';S.day='all'" class="ol small b">全部場次 →</a></div>
+    <div class="rowsgrid">${soon.map((e) => evRow(e, true)).join('')}</div>
+    <a href="#detail/8" class="row" style="background:var(--sage)"><span class="grow"><span class="b" style="display:block">跨年露營 × 匹克球</span><span class="small muted">12/31–01/01 · 三峽｜長城溪露營區</span></span><span class="ol b small">看活動 →</span></a>
+  </div><aside>
+    <a href="#today" class="hero"><div style="display:flex;justify-content:space-between;font-size:13px;opacity:.85"><span>我的下一場</span><span style="background:rgba(255,255,255,.18);padding:2px 10px;border-radius:99px">已付款</span></div><div style="display:flex;align-items:baseline;gap:10px;margin-top:8px"><span class="num" style="font-size:30px;font-weight:700">09:00</span><span>12/13（日）</span></div><div style="font-weight:500">永平週日球敘</div><div style="font-size:13px;opacity:.85">永和｜永平國小 · A 面 · 當天點這裡簽到</div></a>
+    <div class="card" style="box-shadow:inset 0 0 0 2px #E8C9B9"><div class="small warn b">待付款 · 12/10 23:59 前</div><div class="b" style="margin-top:4px">成人 L1 基礎課程 · NT$1,000</div><a href="#pay" class="btn hot" style="margin-top:12px;min-height:42px">去付款</a></div>
+  </aside></div>
+  <div class="foot">互動原型 · 所有場次及交易均為示範</div></div>` + tabbar('home');
+};
+
+V.find = () => {
+  const days = [['all', '全部', '日期'], ['12/8', '二', '8'], ['12/9', '三', '9'], ['12/10', '四', '10'], ['12/11', '五', '11'], ['12/12', '六', '12'], ['12/13', '日', '13'], ['12/31', '四', '31']];
+  const list = E.filter((e) => (S.cat === '全部' || e.kind === S.cat) && (S.day === 'all' || e.d === S.day) && (!S.open || e.left > 0));
+  const groups = [];
+  list.forEach((e) => { let g = groups.find((x) => x.d === e.d); if (!g) groups.push(g = { d: e.d, w: e.w, items: [] }); g.items.push(e); });
+  return topnav('find') + `<div class="wrap wide"><h1 style="font-size:24px">找場次</h1>
+  <div class="chips">${['全部', '球敘', '課程', '陪練', '活動'].map((c) => `<button class="chip ${S.cat === c ? 'on' : ''}" onclick="A.cat('${c}')">${c}</button>`).join('')}</div>
+  <div style="display:flex;gap:8px"><a href="#venue/0" class="chip" style="display:flex;align-items:center;gap:6px;border-radius:12px">依據點看 ${svg('next', 14, 2)}</a><button class="chip ${S.open ? 'on' : ''}" style="border-radius:12px" onclick="A.open()">只看有名額</button></div>
+  <div class="days">${days.map(([k, w, n]) => `<button class="${S.day === k ? 'on' : ''} ${k !== 'all' && E.some((e) => e.d === k) ? 'has' : ''}" onclick="A.day('${k}')" aria-label="${k === 'all' ? '全部日期' : k}"><span class="xs" style="opacity:.8">${w}</span><span class="b">${n}</span><i></i></button>`).join('')}</div>
+  ${groups.map((g) => `<div style="display:flex;flex-direction:column;gap:8px"><div class="small b muted" style="padding:4px 4px 0">${g.d}（${g.w}）</div><div class="rowsgrid">${g.items.map((e) => evRow(e)).join('')}</div></div>`).join('') || '<div class="muted" style="text-align:center;padding:40px 0">這天沒有符合的場次</div>'}
+  </div>` + tabbar('find');
+};
+
+V.venue = (id) => {
+  const vi = +id || 0, ven = VENUES[vi];
+  const all = E.filter((e) => e.v === vi);
+  const shown = all.filter((e) => S.venueTab === '全部' || (S.venueTab === '球敘' ? e.kind === '球敘' : (e.ck + '課') === S.venueTab));
+  const dots = all.map((e) => +e.d.split('/')[1]);
+  return topnav('find') + `<div class="wrap">
+  <div class="top">${back('find')}<div class="grow"><div class="xs muted">新北・${ven.area}</div><h1 style="font-size:22px">${ven.name}</h1></div><button class="icb" aria-label="分享據點" onclick="A.share()">${svg('share', 20)}</button></div>
+  <div class="chips">${VENUES.slice(0, 6).map((x) => `<a href="#venue/${x.id}" class="chip ${x.id === vi ? 'on' : ''}" style="display:flex;align-items:center">${x.name}</a>`).join('')}</div>
+  <div style="height:150px;border-radius:20px;background:var(--sage);display:grid;place-items:center;color:var(--olive-deep)" class="small">[場館照片]</div>
+  <div class="card list" style="padding:4px 18px">${[['地址', '[據點地址]', '<a href="#" class="ol b">地圖</a>'], ['交通', '[交通說明]', ''], ['場地', '[球面數 · 地板材質 · 可租球拍]', '']].map(([a, b, c]) => `<div style="display:flex;gap:12px;padding:12px 0;font-size:14px"><span class="muted" style="width:44px;flex:none">${a}</span><span class="grow">${b}</span>${c}</div>`).join('')}</div>
+  <div class="chips">${['全部', '期制課', '專項課', '球敘'].map((t) => `<button class="chip ${S.venueTab === t ? 'on' : ''}" onclick="set('venueTab','${t}')">${t}</button>`).join('')}</div>
+  <div class="card" style="padding:14px 12px"><div style="display:flex;justify-content:space-between;padding:0 6px 8px;font-size:14px"><b>12 月行事曆</b><span class="muted">有活動的日子有點</span></div>
+  <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px" class="xs muted">${'一二三四五六日'.split('').map((x) => `<span>${x}</span>`).join('')}${Array.from({ length: 14 }, (_, k) => k + 7).map((n) => `<span style="padding:6px 0;font-size:14px;color:var(--charcoal)">${n}<span style="display:block;width:4px;height:4px;margin:2px auto 0;border-radius:50%;background:${dots.includes(n) ? 'var(--olive)' : 'transparent'}"></span></span>`).join('')}</div></div>
+  ${shown.map((e) => evRow(e, true)).join('') || '<div class="muted" style="text-align:center;padding:24px 0">這個分類目前沒有場次</div>'}
+  </div>` + tabbar('find');
+};
+
+V.detail = (id) => {
+  const e = E[+id] || E[2]; S.last = e.id;
+  const isGame = e.kind === '球敘';
+  const facts = [['cal', `${e.d}（${e.w}）${e.t}–${e.end}`, isGame ? '2 小時' : ''], ['pin', vName(e.v), '[據點地址]', `<a href="#venue/${e.v}" class="ol b small" style="align-self:center">據點</a>`], ['ppl', e.left > 0 ? `還有 ${e.left} 個名額` : '已額滿，可以排候補', `上限 ${e.cap} 人`]];
+  return topnav('find') + `<div class="wrap">
+  <div class="top" style="justify-content:space-between">${back('find')}<div style="display:flex;gap:8px"><button class="icb" aria-label="分享場次" onclick="A.share()">${svg('share', 20)}</button><button class="icb warn" aria-label="收藏" onclick="A.fav(${e.id})">${svg('heart', 20, 1.8, S.fav.has(e.id) ? 'currentColor' : 'none')}</button></div></div>
+  <div><div style="display:flex;gap:6px"><span class="pill ok">${e.kind}</span><span class="pill ok">${e.lv}</span></div><h1 style="font-size:26px;margin-top:10px">${e.name}</h1></div>
+  <div class="card list" style="padding:4px 18px">${facts.map(([k, a, b, c]) => `<div style="display:flex;gap:14px;align-items:flex-start;padding:14px 0"><span style="width:36px;height:36px;border-radius:10px;background:var(--sunken);display:grid;place-items:center;color:var(--olive);flex:none">${svg(k, 18)}</span><div class="grow"><div class="b">${a}</div><div class="small muted">${b}</div></div>${c || ''}</div>`).join('')}</div>
+  <div class="card"><div class="b" style="margin-bottom:6px">這場適合誰</div><div class="small" style="line-height:1.8">${isGame ? (e.lv === '自由球敘' ? '自由球敘沒有場主，球友自己輪轉；請自備球拍和球，適合有基礎經驗的球友。' : '現場有場主帶隊分組、排輪轉。可租借球拍（NT$50／支）。建議程度只是參考，不會擋報名。') : '[活動說明]'}</div></div>
+  <div class="card"><details><summary>注意事項與取消規則 <span class="ol" style="float:right">展開</span></summary><div class="small" style="line-height:1.8;margin-top:8px">已付款、開始前 24 小時以上取消：轉成課程抵用金（可申請退現）。24 小時內取消不退費，可請客服換人。未付款可以隨時取消。</div></details></div>
+  </div><div class="bar page"><div class="in"><div class="grow"><div style="font-size:22px;font-weight:700">${money(e.p)}<span class="small muted" style="font-weight:400"> ／人</span></div><div class="xs muted">${isGame && e.lv !== '自由球敘' ? '球拍可租 NT$50／支' : ''}</div></div>${e.mine ? '<a href="#mine" class="btn ghost">已報名・查看</a>' : `<a href="${isGame ? '#courts/' + e.id : '#signup/' + e.id}" class="btn">${e.left > 0 ? '報名' : '加入候補'}</a>`}</div></div>`;
+};
+
+V.course = (id) => {
+  const e = E[+id] || E[3]; S.last = e.id;
+  const pct = Math.min(100, Math.round((e.prep / 3) * 100));
+  return topnav('find') + `<div class="wrap">
+  <div class="top" style="justify-content:space-between">${back('find')}<div style="display:flex;gap:8px"><button class="icb" aria-label="分享" onclick="A.share()">${svg('share', 20)}</button><button class="icb warn" aria-label="收藏" onclick="A.fav(${e.id})">${svg('heart', 20, 1.8, S.fav.has(e.id) ? 'currentColor' : 'none')}</button></div></div>
+  <div><div style="display:flex;gap:6px"><span class="pill ok">${e.ck}課</span><span class="pill ok">${e.lv}</span>${e.kind === '陪練' ? '<span class="pill ok">陪練</span>' : ''}</div><h1 style="font-size:26px;margin-top:10px">${e.name}</h1><div class="small muted" style="margin-top:4px">${e.d}（${e.w}）${e.t}–${e.end} · ${vName(e.v)}</div></div>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>開班狀態</b><span class="pill ok">${e.prep >= 3 ? '已成班' : '籌備中'}</span></div>
+  <div style="height:8px;border-radius:99px;background:var(--sunken);margin:14px 0 8px;overflow:hidden"><div style="width:${pct}%;height:100%;background:var(--olive)"></div></div>
+  <div style="display:flex;justify-content:space-between;font-size:14px"><span>已付款 ${e.prep} 人</span><span class="muted">3 人成班 · 上限 ${e.cap} 人</span></div>
+  <div class="small muted" style="margin-top:8px;line-height:1.7">${e.prep >= 3 ? '已經成班，報名就會開課。' : '開課 3 天前 12:00 決定是否成班。沒成班會通知你改報其他課、轉抵用金或退款。'}</div></div>
+  <div class="card"><b>人數不同，上課方式不同</b><div class="list" style="margin-top:4px"><div class="ln" style="padding:10px 0"><span>3–4 人</span><span class="muted">教練教 1 小時，其餘時間練習對打</span></div><div class="ln" style="padding:10px 0"><span>5 人以上</span><span class="muted">教練完整帶 2 小時</span></div></div><div class="small muted">價格都一樣。</div></div>
+  <div class="card"><b>期制課和專項課的差別</b><div class="small" style="line-height:1.8;margin-top:6px">專項課：單堂報名、單堂付款，可以免費借球拍 1 支。<br>期制課：一期多堂，籌備中先付首堂，確定開課後付尾款；可請假補課。</div></div>
+  <div class="card"><details><summary>請假與取消規則 <span class="ol" style="float:right">展開</span></summary><div class="small" style="line-height:1.8;margin-top:8px">成班前取消：已付款轉抵用金。成班後 24 小時前請假：可補課；24 小時內：特殊請假給球敘券。</div></details></div>
+  </div><div class="bar page"><div class="in"><div class="grow"><div style="font-size:22px;font-weight:700">${money(e.p)}<span class="small muted" style="font-weight:400"> ／人</span></div><div class="xs muted">可免費借球拍 1 支</div></div><a href="#signup/${e.id}" class="btn">報名</a></div></div>`;
+};
+
+V.courts = (id) => {
+  const e = E[+id] || E[2];
+  const C = [['A 面', 7, '含場主 1 位 · 小陳、Amy 等 6 人'], ['B 面', 3, 'Kevin、阿德、Yuki']];
+  return topnav('find') + `<div class="wrap">
+  <div class="top">${back('detail/' + e.id)}<div><h1 style="font-size:22px">選擇球面</h1><div class="small muted">${e.name} · ${e.d}（${e.w}）${e.t}</div></div></div>
+  <div class="small muted" style="padding:0 4px">每面最多 8 人，場主會在現場點名後排輪轉。和朋友選同一面就能一起打。</div>
+  ${C.map(([n, used, who], k) => `<button class="opt ${S.court === k ? 'on' : ''}" style="flex-direction:column;gap:10px;padding:16px 18px;border-radius:20px" onclick="set('court',${k})"><span style="display:flex;justify-content:space-between;width:100%"><b style="font-size:18px">${n}</b><span class="small b ${8 - used <= 1 ? 'warn' : 'muted'}">${8 - used > 0 ? '剩 ' + (8 - used) + ' 位' : '已滿'}</span></span><span style="display:flex;gap:6px;width:100%">${Array.from({ length: 8 }, (_, i) => `<span style="flex:1;height:10px;border-radius:99px;background:${i < used ? 'var(--olive)' : 'var(--sage)'}"></span>`).join('')}</span><span class="small muted">${who}</span></button>`).join('')}
+  </div><div class="bar page"><div class="in"><div class="grow">已選 <b>${C[S.court][0]}</b></div><a href="#signup/${e.id}" class="btn">下一步</a></div></div>`;
+};
+
+V.signup = (id) => {
+  const e = E[+id] || E[2]; const isGame = e.kind === '球敘', free = !isGame;
+  const P = [['王小明（我）', '0912-345-678'], ['王小美（家人）', '女 · 由你付款']];
+  const n = S.who.filter(Boolean).length, rk = S.rk.reduce((a, b, k) => a + (S.who[k] ? b : 0), 0);
+  const gross = n * e.p + (free ? 0 : rk * 50), credit = Math.min(200, gross);
+  const pays = isGame && e.lv !== '自由球敘' ? [['轉帳付款', '轉帳後在「我的報名」回報帳號末五碼'], ['現場現金付款', '當天交給場主']] : [['轉帳付款', '轉帳後在「我的報名」回報帳號末五碼']];
+  return topnav('find') + `<div class="wrap">
+  <div class="top">${back(isGame ? 'courts/' + e.id : 'course/' + e.id)}<h1 style="font-size:22px">確認報名</h1></div>
+  <div class="card" style="display:flex;gap:14px;align-items:center"><div style="width:56px;height:56px;border-radius:14px;background:var(--olive);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none"><span class="xs">${e.d} ${e.w}</span><span class="b num" style="font-size:17px">${e.t}</span></div><div><div class="b">${e.name}</div><div class="small muted">${vName(e.v)}${isGame ? ' · ' + ['A', 'B'][S.court] + ' 面' : ''}</div></div></div>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><div class="lbl">報名對象（可以幫家人一起報）</div><a href="#gate" class="ol small b">＋ 新增家人</a></div>
+  <div style="display:flex;flex-direction:column;gap:8px">${P.map(([nm, sub], k) => `<div class="opt ${S.who[k] ? 'on' : ''}" style="flex-direction:column;gap:0"><label style="display:flex;align-items:center;gap:12px;cursor:pointer;width:100%"><input type="checkbox" ${S.who[k] ? 'checked' : ''} onchange="A.who(${k})"><span class="grow"><span class="b" style="display:block">${nm}</span><span class="small muted">${sub}</span></span></label>${S.who[k] ? (free ? `<label style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-left:34px;width:100%;font-size:14px">借球拍（免費，1 支）<input type="checkbox"></label>` : `<div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-left:34px;width:100%"><span style="font-size:14px">租球拍 <span class="small muted">NT$50／支，最多 4</span></span><span style="display:flex;align-items:center;gap:10px"><button class="step" onclick="A.rk(${k},-1)" aria-label="減少球拍">−</button><b class="num" style="width:14px;text-align:center">${S.rk[k]}</b><button class="step" onclick="A.rk(${k},1)" aria-label="增加球拍">＋</button></span></div>`) : ''}</div>`).join('')}</div></div>
+  <div class="card"><div class="lbl">付款方式</div><div style="display:flex;flex-direction:column;gap:8px">${pays.map(([nm, note], k) => `<button class="opt ${S.pay === k ? 'on' : ''}" onclick="set('pay',${k})"><span class="dot"></span><span><span class="b" style="display:block">${nm}</span><span class="small muted">${note}</span></span></button>`).join('')}</div></div>
+  <div class="card"><div class="lbl">金額</div><div class="ln"><span>報名費 ${money(e.p)} × ${n} 人</span><span>${money(n * e.p)}</span></div>${free ? '' : `<div class="ln"><span>租球拍 × ${rk} 支</span><span>${money(rk * 50)}</span></div>`}<div class="ln ol"><span>抵用金折抵（餘額 NT$200）</span><span>−${money(credit)}</span></div><div class="xs muted" style="margin-top:6px;line-height:1.6">折價券、抵用金會自動先扣，不用另外選。轉帳期限：報名後 2 天（22:00 後報名算到隔天 09:00）。</div></div>
+  <label style="display:flex;gap:10px;align-items:center;font-size:14px;padding:0 4px"><input type="checkbox" ${S.agree ? 'checked' : ''} onchange="S.agree=this.checked">我已閱讀<a href="#detail/${e.id}" class="ol">注意事項與取消規則</a></label>
+  </div><div class="bar page"><div class="in"><div class="grow"><div class="xs muted">還要付</div><div class="num" style="font-size:22px;font-weight:700">${money(gross - credit)}</div></div><button class="btn" onclick="if(!S.agree){toast('請先勾選已閱讀取消規則');return}A.done('報名成功（示範）','mine')">確認報名</button></div></div>`;
+};
+
+V.gate = () => topnav('me') + `<div class="wrap">
+  <div class="top">${back('me')}<h1 style="font-size:22px">基本資料</h1></div>
+  <div class="banner">這場是女子球敘，請先選擇性別。儲存後會回到報名頁。</div>
+  <div class="card" style="display:flex;flex-direction:column;gap:14px"><label class="field">真實姓名<input value="王小明"></label><label class="field">手機號碼（報名課程需要）<input type="tel" value="0912345678"></label>
+  <div><div class="lbl" style="margin-bottom:6px">性別</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${['女', '男'].map((g) => `<button class="chip ${S.gender === g ? 'on' : ''}" style="border-radius:12px;background:${S.gender === g ? '' : 'var(--sunken)'}" onclick="set('gender','${g}')">${g}</button>`).join('')}</div></div>
+  <label class="field">DUPR 雙打分數（自評，DUPR 球敘才需要）<input placeholder="例如 3.0"></label></div>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>家人</b><button class="ol small b" onclick="toast('新增家人（示範）')">＋ 新增家人</button></div>
+  <div style="display:flex;align-items:center;gap:12px;margin-top:12px"><span style="width:40px;height:40px;border-radius:50%;background:var(--sage);display:grid;place-items:center;color:var(--olive-deep);font-weight:700">美</span><span class="grow"><span class="b" style="display:block">王小美</span><span class="small muted">女 · 費用由你付款、抵用金共用</span></span><button class="ol small b">修改</button></div>
+  <div class="xs muted" style="margin-top:12px;line-height:1.6">新增家人只是建立資料，不會自動報名。要在報名頁勾選他、按「確認報名」才算報名。</div></div>
+  </div><div class="bar page"><div class="in"><button class="btn block" onclick="A.done('已儲存（示範）','signup/' + S.last)">儲存，回到報名</button></div></div>`;
+
+V.mine = () => {
+  const L = [
+    [['12/12 六', '08:00', '週末新手友善球敘', '【王小美】埔墘國小 · B 面 · 由你付款', 'ok', '已付款'], ['12/12 六', '10:00', '林口週末球敘', '林口｜醒吾科大', '', '候補第 2 位'], ['12/13 日', '09:00', '永平週日球敘', '永和｜永平國小 · A 面 · 借球拍 1 支', 'ok', '已付款']],
+    [['期制', '6/8', '土城成人基礎班（8 堂）', '每週三 19:00 · 剩 6 堂 · 請假 1 次可補課', 'hot', '待補課 1 堂'], ['專項', '12/13', '成人 L1 基礎課程', '土城國中 · 已付 3 人・已成班', 'hot', '待付款']],
+    [['11/29 六', '08:00', '週末新手友善球敘', '板橋｜埔墘國小 · 2 人', '', '已完成'], ['11/22 六', '14:30', '土城三小時球敘', '24 小時前取消 · 轉成抵用金', '', '已取消']]
+  ];
+  return topnav('mine') + `<div class="wrap"><h1 style="font-size:24px">我的報名</h1>
+  <div class="card" style="box-shadow:inset 0 0 0 2px #E8C9B9"><div style="display:flex;justify-content:space-between" class="small"><span class="warn b">待付款 · 12/10 23:59 前</span><span class="muted">NT$1,000</span></div><div class="b" style="margin-top:8px">成人 L1 基礎課程</div><div class="small muted">12/13（日）14:30 · 土城｜土城國中 · 專項課</div><a href="#pay" class="btn hot block" style="margin-top:12px;min-height:44px">去付款／回報已轉帳</a></div>
+  <div class="seg" style="grid-template-columns:repeat(3,1fr)">${['即將到來', '我的課程', '已結束'].map((t, k) => `<button class="${S.mineTab === k ? 'on' : ''}" onclick="set('mineTab',${k})">${t}</button>`).join('')}</div>
+  ${L[S.mineTab].map(([d, t, n, sub, c, st]) => `<button class="card" style="display:flex;gap:14px;align-items:center;text-align:left;width:100%" onclick="A.sheet(${S.mineTab === 1 ? "'leave'" : "'game'"})"><div style="width:52px;flex:none;text-align:center"><div class="xs muted">${d}</div><div class="num" style="font-size:19px;font-weight:700">${t}</div></div><div class="grow"><div class="b">${n}</div><div class="small muted">${sub}</div><span class="pill ${c}" style="margin-top:6px">${st}</span></div>${svg('next', 18, 2)}</button>`).join('')}
+  </div>` + tabbar('mine') + sheetHtml();
+};
+
+function sheetHtml() {
+  if (!S.sheet) return '';
+  const course = S.sheet === 'leave' || S.sheet === 'leave-ok' || S.sheet === 'cancel-c';
+  const head = course ? ['期制課 · 每週三 19:00 · 土城國中', '土城成人基礎班 · 第 3 堂 12/10', '剩 6 堂 · 本期還可以請假 1 次'] : ['球敘 · 12/13（日）09:00', '永平週日球敘 · A 面', '已付款 NT$200 · 借球拍 1 支'];
+  const acts = course
+    ? [['leave-ok', '請假這一堂', '上課 8 小時前可以自己請；之後請找客服。請假後可補課'], ['', '安排補課', '可以補在其他期制課或專項課，不用另外付費'], ['', '借球拍', '目前沒借 · 課程免費借 1 支'], ['', '幫家人加報', '王小美還沒報這堂'], ['share', '分享給朋友', '傳 LINE 或複製貼文'], ['cancel-c', '取消報名', '成班前取消，已付款轉成抵用金']]
+    : [['', '修改租球拍', '目前 1 支 · NT$50／支，最多 4 支'], ['', '幫家人加報', '同一面優先'], ['', '換球面', 'A 面 → B 面（還有空位時）'], ['share', '分享給朋友', '傳 LINE 或複製貼文'], ['cancel-g', '取消報名', '開始前 24 小時以上取消：轉成抵用金；24 小時內不退費']];
+  const extra = S.sheet === 'leave-ok'
+    ? `<div style="background:#F4F4EE;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.6;margin-top:6px">確定請假 12/10（三）這一堂？請假後到「我的課程」安排補課，補課期限 [日期]。<div style="margin-top:10px"><button class="btn" style="min-height:40px" onclick="A.close();toast('已請假（示範）')">確定請假</button></div></div>`
+    : (S.sheet === 'cancel-c' || S.sheet === 'cancel-g')
+      ? `<div style="background:var(--tint);border-radius:14px;padding:12px 14px;margin-top:6px"><div style="font-size:14px;margin-bottom:8px">可以告訴我們原因嗎？</div><div style="display:flex;flex-wrap:wrap;gap:8px">${['時間不能配合', '身體不適', '找不到同伴', '其他'].map((r) => `<button class="chip" style="min-height:36px;${S.why === r ? 'background:var(--terracotta);color:#fff' : ''}" onclick="S.why='${r}';render()">${r}</button>`).join('')}</div><button class="btn hot" style="margin-top:12px;min-height:40px" onclick="A.close();toast('已取消報名（示範）')">確定取消</button></div>` : '';
+  return `<div class="sheetbg" onclick="if(event.target===this)A.close()"><div class="sheet" role="dialog" aria-label="報名動作"><div style="width:40px;height:4px;border-radius:99px;background:var(--sage);margin:0 auto 14px"></div><div class="small muted">${head[0]}</div><div class="b" style="font-size:20px">${head[1]}</div><div class="small muted">${head[2]}</div>
+  <div class="list" style="margin-top:10px">${acts.map(([k, t, s]) => `<button class="item ${k.startsWith('cancel') ? 'warn' : ''}" onclick="${k === 'share' ? 'A.share()' : k ? `set('sheet','${k}')` : "toast('示範')"}"><span class="grow"><span style="display:block">${t}</span><span class="small muted">${s}</span></span>›</button>`).join('')}</div>${extra}</div></div>`;
+}
+
+V.pay = () => {
+  const D = [['成人 L1 基礎課程', '12/10 23:59 前', 1000], ['【王小美】週末新手友善球敘', '12/10 09:00 前', 150]];
+  const sum = D.reduce((t, d, k) => t + (S.owe[k] ? d[2] : 0), 0);
+  return topnav('mine') + `<div class="wrap">
+  <div class="top">${back('mine')}<h1 style="font-size:22px">付款與回報</h1></div>
+  <div class="card"><div class="lbl">這次要付的（可以一起轉）</div>${D.map(([n, due, a], k) => `<label style="display:flex;align-items:center;gap:12px;padding:10px 0;cursor:pointer"><input type="checkbox" ${S.owe[k] ? 'checked' : ''} onchange="A.owe(${k})"><span class="grow"><span class="b" style="display:block">${n}</span><span class="small warn">付款期限 ${due}</span></span><b>${money(a)}</b></label>`).join('')}
+  <div style="display:flex;justify-content:space-between;margin-top:8px;padding-top:12px;box-shadow:0 -1px 0 var(--hair)"><span>合計</span><b class="num" style="font-size:20px">${money(sum)}</b></div></div>
+  <div class="card"><div class="lbl">匯款帳戶</div><div class="b">[銀行名稱・代碼]</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span style="font-size:18px;letter-spacing:1px">[帳號]</span><button class="chip" style="background:var(--sunken);min-height:36px;border-radius:10px" onclick="toast('已複製帳號')">複製</button></div></div>
+  <div class="card"><label class="field">轉帳後填你的帳號末五碼<input inputmode="numeric" maxlength="5" placeholder="12345" style="font-size:22px;letter-spacing:6px"></label><div class="xs muted" style="margin-top:10px;line-height:1.6">回報後顯示「待確認」，就不會因逾期被取消。確認入帳前不能自己取消報名，有問題請找 LINE 客服。</div></div>
+  </div><div class="bar page"><div class="in"><button class="btn block" onclick="A.done('已回報付款（示範）','mine')">我已轉帳・送出回報</button></div></div>`;
+};
+
+V.me = () => topnav('me') + `<div class="wrap"><h1 style="font-size:24px">我的</h1>
+  <div class="card" style="display:flex;align-items:center;gap:14px"><span style="width:52px;height:52px;border-radius:50%;background:var(--sage);display:grid;place-items:center;color:var(--olive);font-weight:700;font-size:20px">明</span><div class="grow"><div class="b" style="font-size:18px">王小明</div><div class="small muted">0912-345-678 · LINE 已連結</div></div><a href="#gate" class="ol b small">修改</a></div>
+  <div class="card list" style="padding:0 18px">${[['#gate', '家人', '王小美 ›'], ['#me', '抵用金', 'NT$200'], ['#me', '我的收藏', S.fav.size + ' ›'], ['#today', '今日球敘・簽到', '›'], ['#unformed', '未成班待選擇', '1 筆 ›'], ['#me', 'LINE 客服', '›']].map(([h, a, b]) => `<a href="${h}" class="item"><span>${a}</span><span class="muted">${b}</span></a>`).join('')}</div>
+  <button class="card item muted" style="padding:15px 18px" onclick="A.logout()">登出</button>
+  </div>` + tabbar('me');
+
+V.today = () => {
+  const M = [['T', 'Tammy（場主）', 1], ['明', '王小明（你）', S.checked], ['美', '王小美', S.checked], ['陳', '小陳', 1], ['A', 'Amy', 1], ['K', 'Kevin', 0]];
+  const R = [['第 1 輪 09:00', 'Tammy・王小明', '小陳・Amy'], ['第 2 輪 09:20', '王小美・Kevin', 'Tammy・小陳'], ['第 3 輪 09:40', '王小明・Amy', '王小美・Kevin']];
+  const K = [['1', '小陳', '3/0', '+14'], ['2', 'Tammy', '2/1', '+6'], ['3', '王小明', '2/1', '+3'], ['4', 'Amy', '1/2', '−5'], ['5', 'Kevin', '0/3', '−18']];
+  const body = [
+    `<div class="card list" style="padding:4px 18px">${M.map(([i, n, ok]) => `<div style="display:flex;align-items:center;gap:12px;padding:11px 0"><span style="width:34px;height:34px;border-radius:50%;background:var(--sage);display:grid;place-items:center;color:var(--olive-deep);font-weight:700;font-size:13px">${i}</span><span class="grow">${n}</span><span class="small ${ok ? 'ol b' : 'muted'}">${ok ? '已到' : '未簽到'}</span></div>`).join('')}</div>`,
+    R.map(([t, a, b]) => `<div class="row" style="flex-direction:column;align-items:flex-start;gap:2px"><span class="small muted">${t}</span><span class="b">${a} <span class="muted" style="font-weight:400">對</span> ${b}</span></div>`).join('') + '<div class="small muted" style="padding:0 4px">場主點名後排輪轉，會即時更新。</div>',
+    `<div class="card list" style="padding:4px 18px"><div style="display:flex;gap:12px;padding:10px 0" class="xs muted"><span style="width:24px">#</span><span class="grow">球友</span><span style="width:52px;text-align:right">勝/敗</span><span style="width:44px;text-align:right">分差</span></div>${K.map(([i, n, wl, d]) => `<div style="display:flex;gap:12px;padding:11px 0"><b style="width:24px">${i}</b><span class="grow">${n}</span><span class="num" style="width:52px;text-align:right">${wl}</span><span class="num muted" style="width:44px;text-align:right">${d}</span></div>`).join('')}</div>`
+  ];
+  return topnav('home') + `<div class="wrap">
+  <div class="top">${back('home')}<div><div class="xs muted">今天 12/13（日）</div><h1 style="font-size:22px">永平週日球敘</h1></div></div>
+  <div class="hero" style="display:flex;align-items:center;gap:14px"><div class="grow"><div style="font-size:13px;opacity:.85">09:00–11:00 · 永和｜永平國小 · A 面</div><div class="b" style="font-size:18px;margin-top:4px">${S.checked ? '你和王小美已簽到' : '08:30 開放簽到'}</div></div>${S.checked ? '' : '<a href="#checkin" class="btn ghost" style="min-height:44px">簽到</a>'}</div>
+  <div class="seg" style="grid-template-columns:repeat(3,1fr)">${['成員', '輪轉表', '積分榜'].map((t, k) => `<button class="${S.todayTab === k ? 'on' : ''}" onclick="set('todayTab',${k})">${t}</button>`).join('')}</div>
+  ${body[S.todayTab]}</div>` + tabbar('home');
+};
+
+V.checkin = () => topnav('home') + `<div class="wrap">
+  <div class="top">${back('today')}<h1 style="font-size:22px">簽到</h1></div>
+  <div class="card"><div class="small muted">永和｜永平國小 · 今天 09:00</div><div class="b" style="font-size:18px">永平週日球敘 · A 面</div><div class="small ol" style="display:flex;align-items:center;gap:8px;margin-top:12px">${svg('pin', 18)}已確認你在據點附近</div></div>
+  <div class="card list" style="padding:4px 18px">${['王小明（你）', '王小美'].map((n) => `<div style="display:flex;align-items:center;padding:12px 0"><span class="grow b">${n}</span><span class="pill ${S.checked ? 'ok' : ''}">${S.checked ? '已簽到' : '未簽到'}</span></div>`).join('')}</div>
+  ${S.checked ? `<div style="text-align:center;padding:8px 0"><div style="width:64px;height:64px;border-radius:50%;background:var(--olive);color:#fff;display:grid;place-items:center;margin:0 auto">${svg('check', 30, 2.5)}</div><div class="b" style="font-size:18px;margin-top:10px">簽到完成</div><a href="#today" class="ol b" onclick="S.todayTab=1">看輪轉表 →</a></div>` : '<button class="btn block" style="min-height:60px;font-size:18px" onclick="set(\'checked\',true)">我和家人都到了，簽到</button>'}
+  <div class="small muted" style="line-height:1.7;padding:0 4px">開始前 30 分鐘開放。系統會依今天的報名（你和家人）找到場次；現場沒報名的人，請掃據點海報上的 QR 碼。<br><a href="#me" class="ol">定位不到或找不到場次？</a></div>
+  </div>` + tabbar('home');
+
+V.unformed = () => {
+  const O = [['改報其他課', '列出的價格高於已付金額時，差額要另外補'], ['轉成課程抵用金', 'NT$1,000，沒有期限，報名時自動折抵'], ['退款', '填帳號，由主理人匯款']];
+  const C = [['網前技術訓練', '12/16（三）13:00 · 匹克立', 'NT$600', '不用補', 'muted'], ['成人 L1 基礎課程', '12/13（日）14:30 · 土城國中', 'NT$1,000', '不用補', 'muted'], ['球館專項・第三拍', '12/19（六）10:00 · 樂活', 'NT$1,200', '要補 NT$200', 'warn']];
+  return topnav('mine') + `<div class="wrap">
+  <div><div class="small warn b">這堂課沒有成班</div><h1 style="font-size:22px;margin-top:4px">發球與接發球強化</h1><div class="small muted" style="margin-top:4px">12/12（六）10:00 · 埔墘國小 · 你已付 NT$1,000</div></div>
+  <div class="card small">請選一種處理方式。<b>3 天內（12/12 前）沒選，會自動轉成抵用金。</b></div>
+  ${O.map(([n, note], k) => `<button class="opt ${S.unf === k ? 'on' : ''}" style="padding:16px 18px;border-radius:20px" onclick="set('unf',${k})"><span class="dot"></span><span><span class="b" style="display:block;font-size:16px">${n}</span><span class="small muted">${note}</span></span></button>`).join('')}
+  ${S.unf === 0 ? `<div class="card list" style="padding:4px 18px">${C.map(([n, w, p, d, c]) => `<label style="display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer"><input type="radio" name="cls"><span class="grow"><span class="b" style="display:block;font-size:15px">${n}</span><span class="small muted">${w}</span></span><span style="text-align:right" class="small"><b style="display:block">${p}</b><span class="${c}">${d}</span></span></label>`).join('')}</div>` : ''}
+  ${S.unf === 2 ? '<div class="card"><label class="field">退款帳號（銀行代碼＋帳號）<input></label></div>' : ''}
+  </div><div class="bar page"><div class="in"><button class="btn block" onclick="A.done('已送出選擇（示範）','mine')">確認</button></div></div>`;
+};
+
+function render() {
+  const [r, arg] = (location.hash.slice(1) || 'home').split('/');
+  if (!S.logged && r !== 'login') { if (!S.pending && r !== 'home') S.pending = r + (arg ? '/' + arg : ''); location.replace('#login'); return; }
+  if (S.logged && r === 'login') { location.replace('#home'); return; }
+  const view = V[r] || V.home;
+  document.getElementById('app').innerHTML = view(arg);
+}
+let lastRoute = '';
+window.addEventListener('hashchange', () => { if (location.hash !== lastRoute) { S.sheet = null; lastRoute = location.hash; render(); window.scrollTo(0, 0); } });
+lastRoute = location.hash;
+render();
+</script>
+</body>
+</html>
